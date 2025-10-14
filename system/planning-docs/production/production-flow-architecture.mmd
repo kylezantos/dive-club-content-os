@@ -1,0 +1,70 @@
+%% Production Flow Architecture Diagram
+%% High-level system architecture with agent relationships
+%% Updated: 2025-10-07 (Revised for Claude Code reality)
+%% Reality: Main Claude Code orchestrates, sub-agents are one-shot specialists
+
+graph TB
+    %% User Interface
+    subgraph User["👤 USER INTERFACE"]
+        UserInput[Drop Files in<br/>NEW-EPISODES/ep18-firstname-lastname/<br/>• raw-transcript.txt<br/>• braindump.txt]
+        UserOutput[Review Deliverables<br/>content-archive/episodes/ep18-firstname-lastname/<br/>• deliverables-v1.md]
+    end
+
+    %% Orchestration Layer (REALITY: This is Main Claude Code, not a separate agent)
+    subgraph Orchestrator["🎯 ORCHESTRATION LAYER<br/>(Main Claude Code)"]
+        MainClaude["Main Claude Code Instance<br/>────────────────<br/>• Detects new episodes<br/>• Converts files<br/>• Launches sub-agents<br/>• Handles user interaction<br/>• Organizes outputs<br/>• Reports progress"]
+    end
+
+    %% Processing Sub-Agents (ONE-SHOT EXECUTION)
+    subgraph Agents["🤖 SUB-AGENTS (One-Shot)"]
+        TranscriptCleaner["transcript-cleaner Sub-Agent<br/>────────────────<br/>• 10-step cleaning process<br/>• Speaker label standardization<br/>• Topic header generation<br/>• Metadata extraction<br/><br/>⚠️ One-shot execution only"]
+
+        DeliverablesCreator["deliverables-creator Sub-Agent<br/>────────────────<br/>• Voice pattern application<br/>• Title generation<br/>• Hook writing<br/>• Highlights creation<br/>• Takeaways synthesis<br/><br/>⚠️ One-shot execution only"]
+    end
+
+    %% Data Layer
+    subgraph Data["💾 DATA LAYER"]
+        VoicePatterns["system/voice-patterns/<br/>────────────────<br/>• ridd-voice-analysis-v2.md<br/>• ridd-editorial-analysis-v2.md<br/>• ridd-pattern-synthesis-v2.md<br/>• pattern-reference.json"]
+
+        Archive["content-archive/episodes/<br/>────────────────<br/>• ep[XX]-firstname-lastname/<br/>  - raw-transcript.md<br/>  - cleaned-transcript.md<br/>  - braindump.md<br/>  - deliverables-v1.md"]
+    end
+
+    %% Metadata Flow
+    subgraph Metadata["📊 METADATA FLOW"]
+        MetaJSON["Metadata JSON<br/>────────────────<br/>{<br/>  episode: 18,<br/>  guest: { name, title, company },<br/>  topics: [...],<br/>  quotes: [...]<br/>}"]
+    end
+
+    %% Flow Connections
+    UserInput -->|"Process ep18"| MainClaude
+
+    MainClaude -->|1. Launch| TranscriptCleaner
+    TranscriptCleaner -->|Reads| VoicePatterns
+    TranscriptCleaner -->|Returns| MetaJSON
+
+    MetaJSON -->|Passed to| MainClaude
+    MainClaude -->|2. Launch with metadata| DeliverablesCreator
+    DeliverablesCreator -->|Reads| VoicePatterns
+    DeliverablesCreator -->|Returns file| MainClaude
+
+    MainClaude -->|Organizes files| Archive
+    Archive -->|Ready for review| UserOutput
+
+    %% Iteration Loop (User converses with Main Claude Code)
+    UserOutput -.->|"Make hook more fear-based"| MainClaude
+    MainClaude -.->|Understands feedback| MainClaude
+    MainClaude -.->|Re-launch with new directive| DeliverablesCreator
+    DeliverablesCreator -.->|Returns v2| MainClaude
+    MainClaude -.->|Saves version| Archive
+
+    %% Styling
+    classDef userStyle fill:#e1f5ff,stroke:#0288d1,stroke-width:3px
+    classDef orchestratorStyle fill:#fff3e0,stroke:#f57c00,stroke-width:3px
+    classDef agentStyle fill:#f3e5f5,stroke:#7b1fa2,stroke-width:2px
+    classDef dataStyle fill:#e8f5e9,stroke:#388e3c,stroke-width:2px
+    classDef metaStyle fill:#fff9c4,stroke:#f9a825,stroke-width:2px
+
+    class UserInput,UserOutput userStyle
+    class MainClaude orchestratorStyle
+    class TranscriptCleaner,DeliverablesCreator agentStyle
+    class VoicePatterns,Archive dataStyle
+    class MetaJSON metaStyle

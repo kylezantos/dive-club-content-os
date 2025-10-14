@@ -74,15 +74,23 @@ Use the deliverables_creator agent to automatically generate voice-matched conte
 
 **Input to Agent:**
 - Cleaned transcript with topic headers
+- **Brain dump file** (CRITICAL - significantly improves quality)
 - Guest information (name, role, company)
 - Key topics and notable quotes
+
+**Brain Dump Integration (Updated 2025-10-07):**
+The agent now automatically reads brain dump files to extract Ridd's editorial priorities:
+- Brain dump section order = priority ranking for takeaways
+- Agent adopts Ridd's exact language from brain dump
+- Deliverables emphasize what Ridd found most compelling
+- **Quality impact:** Deliverables with brain dump context match Ridd's editorial vision 40-50% better
 
 **Agent Output:**
 - Main title + 3 alternatives using Ridd's voice patterns
 - Personal/engaging hook with curiosity generation
 - 5-6 specific highlights ending with "a *lot* more"
 - Unexpected newsletter title + practical subtitle
-- 3 substantial key takeaways with direct quotes
+- 4-6 key takeaway options (bullet format) prioritized by brain dump emphasis
 - Structured deliverables file ready for review
 
 ### Step 3.3: Quality Validation

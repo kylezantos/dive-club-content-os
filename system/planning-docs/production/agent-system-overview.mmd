@@ -1,0 +1,89 @@
+%% Agent System Overview
+%% Shows all agents and their relationships (Production + Research modes)
+%% Updated: 2025-10-07 (Revised for Claude Code reality)
+%% Reality: Main Claude Code orchestrates, sub-agents are one-shot specialists
+
+graph TB
+    %% Main System Modes
+    System[Dive Club Content OS]
+
+    System --> ProductionMode["🚀 PRODUCTION MODE<br/>Make Content Fast"]
+    System --> ResearchMode["🔬 RESEARCH MODE<br/>Improve Voice Quality"]
+
+    %% Production Mode Components
+    subgraph Production["Production (New Episodes)"]
+        MainClaude["Main Claude Code<br/>────────────────<br/>Orchestrator<br/><br/>⚠️ NOT a separate agent<br/><br/>Responsibilities:<br/>• Detect new episode folders<br/>• Convert & rename files<br/>• Launch sub-agents<br/>• Handle user interaction<br/>• Move files to archive<br/>• Report progress"]
+
+        TransCleaner["transcript-cleaner<br/>────────────────<br/>Sub-Agent (One-Shot)<br/><br/>Responsibilities:<br/>• Apply 10-step process<br/>• Add topic headers<br/>• Extract metadata<br/>• Return cleaned transcript"]
+
+        DelivCreator["ridd-deliverables-creator<br/>────────────────<br/>Sub-Agent (One-Shot)<br/><br/>Responsibilities:<br/>• Read cleaned transcript<br/>• Apply voice patterns<br/>• Generate deliverables<br/>• Return markdown file"]
+    end
+
+    %% Research Mode Sub-Agents
+    subgraph Research["Research (Voice Improvement)"]
+        VoiceAnalyst["voice-pattern-analyst<br/>────────────────<br/>Sub-Agent (One-Shot)<br/><br/>Responsibilities:<br/>• Analyze writing samples<br/>• Identify signature phrases<br/>• Extract structural patterns<br/>• Measure authenticity"]
+
+        EditorialAnalyst["editorial-analyst<br/>────────────────<br/>Sub-Agent (One-Shot)<br/><br/>Responsibilities:<br/>• Analyze brain dumps<br/>• Extract decision patterns<br/>• Identify what resonates<br/>• Document preferences"]
+
+        PatternSynthesizer["voice-pattern-synthesizer<br/>────────────────<br/>Sub-Agent (One-Shot)<br/><br/>Responsibilities:<br/>• Transform analysis to templates<br/>• Create actionable guidelines<br/>• Build reference structures<br/>• Enable voice replication"]
+
+        QAReviewer["qa-voice-pattern-reviewer<br/>────────────────<br/>Sub-Agent (One-Shot)<br/><br/>Responsibilities:<br/>• Review analysis outputs<br/>• Challenge vague claims<br/>• Verify evidence quality<br/>• Ensure statistical accuracy"]
+    end
+
+    %% Production Flow (Main Claude Code orchestrates)
+    ProductionMode --> MainClaude
+    MainClaude -->|1. Launch| TransCleaner
+    TransCleaner -->|Returns metadata + file| MainClaude
+    MainClaude -->|2. Launch with metadata| DelivCreator
+    DelivCreator -->|Returns deliverables| MainClaude
+
+    %% Research Flow (Main Claude Code launches when needed)
+    ResearchMode --> VoiceAnalyst
+    ResearchMode --> EditorialAnalyst
+    VoiceAnalyst -->|Returns analysis| PatternSynthesizer
+    EditorialAnalyst -->|Returns analysis| PatternSynthesizer
+    PatternSynthesizer -->|Returns templates| QAReviewer
+    QAReviewer -->|Returns validation| MainClaude
+
+    %% Cross-Mode Connections
+    QAReviewer -.->|Updates voice patterns| VoicePatterns
+    VoicePatterns -.->|Informs| DelivCreator
+    MainClaude -.->|Saves outputs for| Episodes
+    Episodes -.->|Training data for| VoiceAnalyst
+
+    %% Data Sources
+    VoicePatterns[("system/voice-patterns/<br/>────────────────<br/>Pattern Analysis Files")]
+    Episodes[("content-archive/episodes/<br/>────────────────<br/>Episode Archive")]
+    Feedback[("content-archive/feedback/<br/>────────────────<br/>Ridd's Feedback")]
+
+    TransCleaner -.->|Reads| VoicePatterns
+    DelivCreator -.->|Reads| VoicePatterns
+    MainClaude -.->|Writes| Episodes
+
+    VoiceAnalyst -.->|Reads| Episodes
+    EditorialAnalyst -.->|Reads| Feedback
+    PatternSynthesizer -.->|Writes| VoicePatterns
+
+    %% User Interaction (Refinement)
+    User[("👤 User<br/>(Ridd)")]
+    User -->|"Process ep18"| MainClaude
+    MainClaude -->|Reports completion| User
+    User -.->|"Make hook more fear-based"| MainClaude
+    MainClaude -.->|Re-launches DelivCreator| DelivCreator
+    DelivCreator -.->|Returns v2| MainClaude
+    MainClaude -.->|Reports update| User
+
+    %% Styling
+    classDef orchestrator fill:#fff3e0,stroke:#f57c00,stroke-width:3px
+    classDef productionAgent fill:#ffe0b2,stroke:#f57c00,stroke-width:2px
+    classDef researchAgent fill:#f3e5f5,stroke:#7b1fa2,stroke-width:2px
+    classDef dataStore fill:#e8f5e9,stroke:#388e3c,stroke-width:2px
+    classDef mode fill:#e1f5ff,stroke:#0288d1,stroke-width:3px
+    classDef userStyle fill:#bbdefb,stroke:#1976d2,stroke-width:2px
+
+    class MainClaude orchestrator
+    class TransCleaner,DelivCreator productionAgent
+    class VoiceAnalyst,EditorialAnalyst,PatternSynthesizer,QAReviewer researchAgent
+    class VoicePatterns,Episodes,Feedback dataStore
+    class ProductionMode,ResearchMode mode
+    class User userStyle

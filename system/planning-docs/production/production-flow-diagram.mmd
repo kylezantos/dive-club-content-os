@@ -1,0 +1,97 @@
+%% Production Flow Diagram
+%% Visualizes the automated episode processing pipeline
+%% Updated: 2025-10-07 (Revised for Claude Code reality)
+%% Reality: Main Claude Code orchestrates, sub-agents execute one-shot tasks
+
+graph TD
+    %% User Actions
+    Start([User: Drop Files in NEW-EPISODES]) --> CreateFolder[Create Folder:<br/>ep18-firstname-lastname/]
+    CreateFolder --> DropFiles[Drop Files:<br/>raw-transcript.txt<br/>braindump.txt]
+    DropFiles --> UserCommand{User Command:<br/>'Process ep18'}
+
+    %% Main Claude Code Orchestration
+    UserCommand --> MainClaude[Main Claude Code<br/>ORCHESTRATOR]
+
+    %% Step 1: File Detection & Conversion (Main Claude Code)
+    MainClaude --> DetectFiles[Step 1: File Detection<br/>Main Claude Code]
+    DetectFiles --> ExtractInfo[Extract from folder name:<br/>• Episode: 18<br/>• Guest: Firstname Lastname]
+    ExtractInfo --> ValidateFiles{Files Present?<br/>raw-transcript.txt<br/>braindump.txt}
+    ValidateFiles -->|Missing| ErrorMissing[Error: Prompt user<br/>for missing files]
+    ValidateFiles -->|Found| ConvertFiles[Step 2: File Conversion<br/>Main Claude Code]
+
+    %% Step 2: File Conversion (Main Claude Code)
+    ConvertFiles --> TxtToMd[Convert .txt → .md]
+    TxtToMd --> RenameFiles[Rename with convention:<br/>firstname-lastname-raw-transcript.md<br/>firstname-lastname-braindump.md]
+
+    %% Step 3: Launch transcript-cleaner Sub-Agent
+    RenameFiles --> LaunchCleaner[Step 3: Main Claude Code<br/>Launches transcript-cleaner]
+
+    LaunchCleaner --> CleanerAgent[transcript-cleaner Sub-Agent<br/>ONE-SHOT EXECUTION]
+
+    CleanerAgent --> CleanStep1[Remove pre/post setup]
+    CleanStep1 --> CleanStep2[Standardize speaker labels:<br/>Ridd, Guest Name]
+    CleanStep2 --> CleanStep3[Clean filler words,<br/>preserve authentic voice]
+    CleanStep3 --> CleanStep4[Mark topic transitions<br/>with ---]
+    CleanStep4 --> CleanStep5[Add topic headers:<br/>### Description]
+    CleanStep5 --> ExtractMeta[Extract metadata:<br/>• Name, Title, Company<br/>• Main topics<br/>• Key quotes]
+
+    ExtractMeta --> OutputCleaned[Output:<br/>firstname-lastname-cleaned-transcript.md]
+    OutputCleaned --> ReturnMeta[Return to Main Claude Code:<br/>cleaned file + metadata JSON]
+
+    %% Step 4: Launch deliverables-creator Sub-Agent
+    ReturnMeta --> LaunchCreator[Step 4: Main Claude Code<br/>Launches deliverables-creator]
+
+    LaunchCreator --> CreatorAgent[deliverables-creator Sub-Agent<br/>ONE-SHOT EXECUTION]
+
+    CreatorAgent --> ReadCleaned[Read cleaned transcript]
+    ReadCleaned --> ReadBraindump[Read braindump<br/>for editorial context]
+    ReadBraindump --> ApplyPatterns[Apply voice patterns from:<br/>system/voice-patterns/]
+    ApplyPatterns --> GenerateTitles[Generate 5 titles<br/>+ YouTube variants]
+    GenerateTitles --> GenerateHook[Generate hook<br/>40-50 words]
+    GenerateHook --> GenerateHighlights[Generate 5 highlights<br/>single-line, no parentheticals]
+    GenerateHighlights --> GenerateTakeaways[Generate 5-6 takeaways<br/>bullet format phase 1]
+    GenerateTakeaways --> VoiceCheck{Voice Authenticity<br/>Check: 7+/10?}
+    VoiceCheck -->|Fail| RefineContent[Refine content]
+    RefineContent --> VoiceCheck
+    VoiceCheck -->|Pass| OutputDeliverables[Output:<br/>firstname-lastname-deliverables-v1.md]
+    OutputDeliverables --> ReturnDeliverables[Return to Main Claude Code:<br/>deliverables file]
+
+    %% Step 5: File Organization (Main Claude Code)
+    ReturnDeliverables --> Organize[Step 5: File Organization<br/>Main Claude Code]
+    Organize --> CreateArchive[Create folder:<br/>content-archive/episodes/<br/>ep18-firstname-lastname/]
+    CreateArchive --> MoveFiles[Move all files to archive:<br/>• raw-transcript.md<br/>• cleaned-transcript.md<br/>• braindump.md<br/>• deliverables-v1.md]
+    MoveFiles --> Cleanup[Clean up<br/>NEW-EPISODES/ folder]
+
+    %% Completion
+    Cleanup --> ReportComplete[Report to user:<br/>✅ Processing complete!<br/>📂 Review at: content-archive/...]
+    ReportComplete --> End([User: Review Deliverables])
+
+    %% Refinement Loop (User talks to Main Claude Code)
+    End -.->|User provides feedback| RefinementCommand{User: Make hook<br/>more fear-based}
+    RefinementCommand --> MainClaudeRefine[Main Claude Code<br/>understands feedback]
+    MainClaudeRefine --> ReadV1[Read v1 deliverables]
+    ReadV1 --> RelaunchCreator[Re-launch deliverables-creator<br/>with new directive]
+    RelaunchCreator --> CreatorAgentV2[deliverables-creator Sub-Agent<br/>ONE-SHOT EXECUTION V2]
+    CreatorAgentV2 --> OutputV2[Output:<br/>deliverables-v2.md]
+    OutputV2 --> AutoIncrement[Main Claude Code<br/>auto-increments version]
+    AutoIncrement -.-> End
+
+    %% Error Handling Paths
+    ErrorMissing -.->|User adds files| ValidateFiles
+
+    %% Styling
+    classDef userAction fill:#e1f5ff,stroke:#0288d1,stroke-width:2px
+    classDef mainClaude fill:#fff3e0,stroke:#f57c00,stroke-width:3px
+    classDef subAgent fill:#f3e5f5,stroke:#7b1fa2,stroke-width:2px
+    classDef process fill:#e8f5e9,stroke:#388e3c,stroke-width:1px
+    classDef output fill:#c8e6c9,stroke:#2e7d32,stroke-width:2px
+    classDef error fill:#ffebee,stroke:#c62828,stroke-width:2px
+    classDef decision fill:#fff9c4,stroke:#f9a825,stroke-width:2px
+
+    class Start,CreateFolder,DropFiles,UserCommand,End,RefinementCommand userAction
+    class MainClaude,MainClaudeRefine,DetectFiles,ConvertFiles,TxtToMd,RenameFiles,LaunchCleaner,LaunchCreator,Organize,CreateArchive,MoveFiles,Cleanup,ReportComplete,ReadV1,RelaunchCreator,AutoIncrement mainClaude
+    class CleanerAgent,CreatorAgent,CreatorAgentV2 subAgent
+    class ExtractInfo,CleanStep1,CleanStep2,CleanStep3,CleanStep4,CleanStep5,ExtractMeta,ReadCleaned,ReadBraindump,ApplyPatterns,GenerateTitles,GenerateHook,GenerateHighlights,GenerateTakeaways,RefineContent process
+    class OutputCleaned,ReturnMeta,OutputDeliverables,ReturnDeliverables,OutputV2 output
+    class ErrorMissing error
+    class ValidateFiles,VoiceCheck decision
